@@ -44,8 +44,11 @@
   .q{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 20px 22px;margin-bottom:14px}
   .q.error{border-color:var(--danger)}
   .q-label{display:block;font-weight:500;font-size:16px;line-height:1.4;margin-bottom:4px}
-  .q-num{display:inline-block;min-width:22px;color:var(--ink-3);font-variant-numeric:tabular-nums}
-  .q-help{display:block;font-size:14px;color:var(--ink-3);margin:2px 0 0 22px}
+  .q-num{display:inline-block;margin-right:8px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .q-help{display:block;font-size:14px;color:var(--ink-3);margin:2px 0 0}
+  fieldset.q{min-width:0}
+  fieldset.q>legend{float:left;width:100%;padding:0}
+  fieldset.q>.q-help,fieldset.q>.q-body,fieldset.q>.err-msg{clear:both}
   .q-body{margin-top:14px}
   .req{color:var(--ink-3);font-weight:400;font-size:13px;margin-left:4px}
   .err-msg{display:none;color:var(--danger);font-size:13px;margin-top:10px}
@@ -87,7 +90,7 @@
   .spec-script{font:400 40px/1 "Great Vibes",cursive;color:var(--ink);white-space:nowrap}
   .spec-sans{font:500 22px/1 Montserrat,sans-serif;letter-spacing:.06em;color:var(--ink);white-space:nowrap}
   .spec-tag{font:300 9px/1 Montserrat,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:var(--ink-2)}
-  .specimen svg{width:84px;height:84px}
+  .specimen svg{width:100px;height:100px}
   .vmeta{display:flex;align-items:flex-start;gap:12px;padding:14px 16px}
   .vmeta .mark{flex:none;width:18px;height:18px;margin-top:2px;border:1.5px solid var(--line-2);border-radius:50%;display:grid;place-items:center;transition:all .15s}
   .vmeta .mark::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff;transform:scale(0);transition:transform .15s}
@@ -143,7 +146,7 @@
       <h1>Cuestionario de marca</h1>
       <p class="lead" style="margin-bottom:20px">Este cuestionario nos ayuda a entender tu marca antes de diseñar. No hay respuestas correctas: mientras más detalle nos des, mejor.</p>
       <ul class="facts">
-        <li>22 preguntas</li><li>7 secciones</li><li>Unos 15 minutos</li><li>Se guarda solo mientras avanzas</li>
+        <li>22 preguntas</li><li>7 secciones</li><li>Unos 15 minutos</li><li>Se guarda automáticamente</li>
       </ul>
     </div>
   </section>
@@ -264,7 +267,7 @@
     </fieldset>
     <div class="q">
       <span class="q-label">Sube tus logos actuales <span class="req">(opcional)</span></span>
-      <span class="q-help" style="margin-left:0">El archivo original es ideal (AI, PDF, SVG o PNG). Si no lo tienes, una foto o captura sirve. Si no se suben, mándalos por WhatsApp.</span>
+      <span class="q-help" >El archivo original es ideal (AI, PDF, SVG o PNG). Si no lo tienes, una foto o captura sirve. Si no se suben, mándalos por WhatsApp.</span>
       <div class="q-body upload">
         <label class="drop"><input type="file" name="logo_dr_luis_jurado" accept="image/*,.pdf,.svg,.ai,.eps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span><span class="dt">Logo Dr. Luis Jurado</span><br><span class="dd" data-default="Elegir archivo">Elegir archivo</span></span></label>
         <label class="drop"><input type="file" name="logo_natural" accept="image/*,.pdf,.svg,.ai,.eps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span><span class="dt">Logo Natural</span><br><span class="dd" data-default="Elegir archivo">Elegir archivo</span></span></label>
