@@ -21,13 +21,13 @@
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%;background:var(--bg)}
-  body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+  body{margin:0;min-height:100vh;background:transparent;color:var(--ink);font:400 16px/1.55 var(--font);-webkit-font-smoothing:antialiased}
   /* Fondo con luces suaves para que el glass tenga algo que difuminar */
   body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
     background:
-      radial-gradient(38% 32% at 18% 12%, rgba(20,184,138,.22), transparent 70%),
-      radial-gradient(34% 30% at 88% 38%, rgba(120,120,140,.20), transparent 70%),
-      radial-gradient(40% 34% at 30% 92%, rgba(20,184,138,.12), transparent 70%);
+      radial-gradient(42% 30% at 12% 14%, rgba(20,184,138,.30), transparent 70%),
+      radial-gradient(36% 28% at 92% 42%, rgba(140,140,170,.24), transparent 70%),
+      radial-gradient(44% 30% at 28% 88%, rgba(20,184,138,.20), transparent 70%);
     filter:blur(10px)}
   .glass{background:var(--glass);border:1px solid var(--line);
     -webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);
