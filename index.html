@@ -137,18 +137,19 @@
   .saved{font-size:12px;color:var(--ink-3);text-align:center;margin-top:20px}
   .spinner{width:16px;height:16px;border:2px solid rgba(4,38,28,.3);border-top-color:var(--accent-ink);border-radius:50%;animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
-  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .fail{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;padding:16px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .fail.show{display:flex}
+  .fail-card{width:100%;max-width:520px;border-radius:var(--radius);padding:26px 22px 20px;margin-bottom:max(8px,env(safe-area-inset-bottom))}
+  .fail-card h3{margin:0 0 8px;font:700 20px/1.25 var(--font)}
+  .fail-card p{margin:0 0 18px;color:var(--ink-2);font-size:15px;line-height:1.5}
+  .fail-actions{display:flex;flex-direction:column;gap:10px}
+  .fail-actions .btn{width:100%}
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:#1a1a1a}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<form id="f" class="wrap" action="https://formsubmit.co/ayrtonotondo@gmail.com" method="POST" enctype="multipart/form-data" novalidate>
-  <input type="hidden" name="_subject" value="Cuestionario de marca · Dr. Luis Jurado">
-  <input type="hidden" name="_template" value="table">
-  <input type="hidden" name="_captcha" value="false">
-  <input type="hidden" name="_next" id="next" value="">
-  <div class="hp" aria-hidden="true"><input type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
+<form id="f" class="wrap" novalidate>
 
   <header class="top">
     <img class="logo" src="https://ayrton-otondo.netlify.app/logo.webp" alt="Ayrton" width="64" height="22">
@@ -409,6 +410,17 @@
   </nav>
 </form>
 
+<div class="fail" id="fail" role="dialog" aria-modal="true" aria-labelledby="fail-t">
+  <div class="fail-card glass">
+    <h3 id="fail-t">No pudimos enviar tus respuestas</h3>
+    <p>No se perdió nada: siguen guardadas en este dispositivo. Puedes intentar de nuevo o mandármelas por WhatsApp.</p>
+    <div class="fail-actions">
+      <button type="button" class="btn" id="retry">Intentar de nuevo</button>
+      <a class="btn ghost" id="wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+    </div>
+  </div>
+</div>
+
 <script>
 (function(){
   var form=document.getElementById('f');
@@ -505,22 +517,76 @@
     submit();
   });
 
+  var ENDPOINT='https://script.google.com/macros/s/AKfycbzVFMSV9o6i8U8Xd_mUo9ud8mgIPYXyXs3gtOXlwBXDYrZRk8t_4CmD4Wb9faf6jwx9aQ/exec';
+  var WHATSAPP='__WHATSAPP__';
+  var FILE_LABELS={logo_dr_luis_jurado:'Logo Dr. Luis Jurado',logo_natural:'Logo Natural'};
+  var MAX_FILE=10*1024*1024;
+  var fail=document.getElementById('fail'), retry=document.getElementById('retry'), wa=document.getElementById('wa');
+
+  function collect(){
+    var pares=[], files=[], skipped=[];
+    form.querySelectorAll('.step .q').forEach(function(q){
+      if(q.matches('fieldset[data-group]')){pares.push([q.dataset.group,groupValues(q).join(', ')||'—']);return}
+      var ta=q.querySelector('textarea');
+      if(ta){pares.push([ta.name,ta.value.trim()||'—']);return}
+      q.querySelectorAll('input[type=file]').forEach(function(f){
+        var label=FILE_LABELS[f.name]||f.name, file=f.files[0];
+        if(!file) return;
+        if(file.size>MAX_FILE){skipped.push(label);return}
+        files.push({campo:label,file:file});
+      });
+    });
+    return {pares:pares,files:files,skipped:skipped};
+  }
+  function toBase64(file){
+    return new Promise(function(res,rej){
+      var r=new FileReader();
+      r.onload=function(){res(String(r.result).split(',')[1]||'')};
+      r.onerror=function(){rej(r.error)};
+      r.readAsDataURL(file);
+    });
+  }
+  function waText(c){
+    var lines=['Hola Ayrton, te envío mis respuestas del cuestionario de marca:',''];
+    c.pares.forEach(function(p){lines.push('*'+p[0]+'*');lines.push(p[1]);lines.push('')});
+    if(c.files.length||c.skipped.length) lines.push('Los logos te los mando por aquí en un mensaje aparte.');
+    return lines.join('\n');
+  }
+  function setBusy(on){
+    nextBtn.disabled=on; back.disabled=on;
+    nextBtn.innerHTML=on?'<span class="spinner"></span> Enviando…':'Enviar respuestas';
+  }
+  function showFail(c){
+    wa.href='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(waText(c));
+    wa.style.display=/^\d{8,15}$/.test(WHATSAPP)?'':'none';
+    fail.classList.add('show'); retry.focus();
+  }
+  form.addEventListener('submit',function(e){e.preventDefault()});
+  retry.addEventListener('click',function(){fail.classList.remove('show');submit()});
+  fail.addEventListener('click',function(e){if(e.target===fail)fail.classList.remove('show')});
+
   function submit(){
     // Check every step before sending
     for(var i=1;i<=total;i++){if(!validStep(i)){cur=i;render();setTimeout(function(){validStep(cur)},350);return}}
-    // Turn choice groups into readable fields
-    form.querySelectorAll('fieldset[data-group]').forEach(function(fs){
-      var h=document.createElement('input'); h.type='hidden'; h.name=fs.dataset.group;
-      h.value=groupValues(fs).join(', ')||'—'; form.appendChild(h);
-      fs.querySelectorAll('input[type=radio],input[type=checkbox],.other-input').forEach(function(i){i.disabled=true});
+    var c=collect();
+    setBusy(true);
+    Promise.all(c.files.map(function(f){
+      return toBase64(f.file).then(function(b64){return {campo:f.campo,nombre:f.file.name,tipo:f.file.type,base64:b64}});
+    })).then(function(archivos){
+      var pares=c.pares.slice();
+      c.skipped.forEach(function(l){pares.push([l,'Archivo muy pesado, lo manda por WhatsApp'])});
+      if(!/^https:\/\/script\.google\.com\//.test(ENDPOINT)) throw new Error('sin destino');
+      var ctrl=window.AbortController?new AbortController():null;
+      var timer=setTimeout(function(){if(ctrl)ctrl.abort()},60000);
+      return fetch(ENDPOINT,{method:'POST',body:JSON.stringify({respuestas:pares,archivos:archivos}),signal:ctrl?ctrl.signal:undefined})
+        .then(function(r){clearTimeout(timer);return r.json()})
+        .then(function(j){if(!j||!j.ok)throw new Error((j&&j.error)||'error')});
+    }).then(function(){
+      try{localStorage.removeItem(KEY)}catch(e){}
+      location.href=new URL('gracias.html',location.href).href;
+    }).catch(function(){
+      setBusy(false); showFail(c);
     });
-    // Drop empty file inputs so they don't send blank attachments
-    form.querySelectorAll('input[type=file]').forEach(function(f){if(!f.files.length)f.disabled=true});
-    var u=new URL('gracias.html',location.href); document.getElementById('next').value=u.href;
-    nextBtn.disabled=true; back.disabled=true;
-    nextBtn.innerHTML='<span class="spinner"></span> Enviando…';
-    try{localStorage.removeItem(KEY)}catch(e){}
-    form.submit();
   }
 
   load(); render();
