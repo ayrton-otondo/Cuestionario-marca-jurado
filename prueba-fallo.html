@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cuestionario de marca · Dr. Luis Jurado</title>
+<meta name="description" content="Cuestionario para el rediseño de la identidad visual del Dr. Luis Jurado.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0D0D0D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0D0D0D; --ink:#F5F5F5; --ink-2:#A6A6A6; --ink-3:#8C8C8C;
+    --glass:rgba(255,255,255,.045); --glass-2:rgba(255,255,255,.07); --glass-hi:rgba(255,255,255,.10);
+    --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.16);
+    --accent:#14B88A; --accent-ink:#04261C; --accent-soft:rgba(20,184,138,.14);
+    --danger:#FF6B6B; --radius:24px; --radius-sm:14px;
+    --font:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;background:var(--bg)}
+  body{margin:0;min-height:100vh;background:transparent;color:var(--ink);font:400 16px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+  /* Fondo con luces suaves para que el glass tenga algo que difuminar */
+  body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(42% 30% at 12% 14%, rgba(20,184,138,.30), transparent 70%),
+      radial-gradient(36% 28% at 92% 42%, rgba(140,140,170,.24), transparent 70%),
+      radial-gradient(44% 30% at 28% 88%, rgba(20,184,138,.20), transparent 70%);
+    filter:blur(10px)}
+  .glass{background:var(--glass);border:1px solid var(--line);
+    -webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 20px 40px -24px rgba(0,0,0,.6)}
+  .wrap{max-width:660px;margin:0 auto;padding:20px 20px 130px}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 22px}
+  .logo{display:block;height:22px;width:auto}
+  .counter{font:600 13px/1 var(--font);color:var(--ink);font-variant-numeric:tabular-nums;padding:8px 12px;border-radius:999px}
+  .counter:empty{display:none}
+  .progress{height:4px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;margin-bottom:32px}
+  .progress span{display:block;height:100%;width:0;background:var(--accent);border-radius:4px;transition:width .4s ease}
+
+  .step{display:none;animation:in .4s ease}
+  .step.active{display:block}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .eyebrow{font:600 12px/1 var(--font);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}
+  h1{font:700 40px/1.05 var(--font);letter-spacing:-.035em;margin:0 0 16px}
+  h1 .soft,h2 .soft{background:linear-gradient(180deg,#d9d9d9,#7a7a7a);-webkit-background-clip:text;background-clip:text;color:transparent;display:block}
+  h2{font:700 30px/1.1 var(--font);letter-spacing:-.03em;margin:0 0 10px}
+  h2::after{content:".";content:"." / "";color:var(--accent)}
+  .lead{color:var(--ink-2);margin:0 0 28px;font-size:16px}
+
+  .intro-card{border-radius:var(--radius);padding:30px 24px 26px;margin-bottom:20px}
+  .intro-client{font:600 12px/1.4 var(--font);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 18px}
+  .facts{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+  .facts li{font-size:13px;color:var(--ink-2);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:7px 13px}
+
+  .q{border-radius:var(--radius);padding:22px 20px 22px;margin:0 0 14px}
+  .q.error{border-color:rgba(255,107,107,.7)}
+  .q-label{display:block;font-weight:600;font-size:17px;line-height:1.38;letter-spacing:-.01em;margin-bottom:4px;color:var(--ink)}
+  .q-num{display:inline-block;margin-right:8px;color:var(--accent);font-variant-numeric:tabular-nums}
+  .q-help{display:block;font-size:14px;color:var(--ink-3);margin:2px 0 0}
+  fieldset.q{min-width:0}
+  fieldset.q>legend{float:left;width:100%;padding:0}
+  fieldset.q>.q-help,fieldset.q>.q-body,fieldset.q>.err-msg{clear:both}
+  .q-body{margin-top:14px}
+  .req{color:var(--ink-3);font-weight:400;font-size:13px;margin-left:4px}
+  .err-msg{display:none;color:var(--danger);font-size:13px;margin:10px 0 0}
+  .q.error .err-msg{display:block}
+
+  textarea,input[type=text]{width:100%;font:inherit;color:var(--ink);background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px;transition:border-color .15s,background .15s,box-shadow .15s;resize:vertical}
+  textarea{min-height:100px}
+  textarea:focus,input[type=text]:focus{outline:none;border-color:var(--accent);background:rgba(0,0,0,.38);box-shadow:0 0 0 3px var(--accent-soft)}
+  ::placeholder{color:#7a7a7a}
+
+  .opts{display:grid;gap:8px}
+  .opts.chips{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  .opt{position:relative;display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:var(--radius-sm);cursor:pointer;background:rgba(255,255,255,.035);transition:border-color .15s,background .15s;user-select:none;min-height:50px}
+  .opt:hover{border-color:var(--line-2);background:rgba(255,255,255,.06)}
+  .opt input{position:absolute;opacity:0;pointer-events:none}
+  .opt .mark{flex:none;width:18px;height:18px;border:1.5px solid rgba(255,255,255,.3);border-radius:50%;display:grid;place-items:center;transition:all .15s}
+  .opt.cb .mark{border-radius:5px}
+  .opt .mark::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent-ink);transform:scale(0);transition:transform .15s}
+  .opt.cb .mark::after{width:9px;height:5px;border-radius:0;background:none;border:2px solid var(--accent-ink);border-top:0;border-right:0;transform:rotate(-45deg) scale(0);margin-top:-2px}
+  .opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+  .opt:has(input:checked) .mark{background:var(--accent);border-color:var(--accent)}
+  .opt:has(input:checked) .mark::after{transform:scale(1)}
+  .opt.cb:has(input:checked) .mark::after{transform:rotate(-45deg) scale(1)}
+  .opt:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+  .opt-text{font-size:15px;line-height:1.35}
+  .opt-text small{display:block;color:var(--ink-3);font-size:13px;margin-top:2px}
+  .other-input{margin-top:8px;display:none}
+  .other-input.show{display:block}
+  .count-note{font-size:13px;color:var(--ink-3);margin:10px 0 0;font-variant-numeric:tabular-nums}
+
+  /* Elección visual */
+  .visual{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:540px){.visual{grid-template-columns:1fr 1fr}}
+  .vcard{position:relative;display:block;border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;background:rgba(255,255,255,.035);transition:border-color .15s,box-shadow .15s}
+  .vcard:hover{border-color:var(--line-2)}
+  .vcard input{position:absolute;opacity:0;pointer-events:none}
+  .vcard:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 32px -10px rgba(20,184,138,.6)}
+  .vcard:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:3px}
+  .specimen{height:156px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(120% 120% at 50% 0%,rgba(255,255,255,.08),rgba(255,255,255,.02));border-bottom:1px solid var(--line);padding:16px;color:#fff}
+  .spec-script{font:400 42px/1 "Great Vibes",cursive;white-space:nowrap}
+  .spec-sans{font:500 22px/1 Montserrat,sans-serif;letter-spacing:.06em;white-space:nowrap}
+  .spec-tag{font:400 10px/1 Montserrat,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#C4C4C4}
+  .specimen svg{width:100px;height:100px}
+  .vmeta{display:flex;align-items:flex-start;gap:12px;padding:14px 16px}
+  .vmeta .mark{flex:none;width:18px;height:18px;margin-top:2px;border:1.5px solid rgba(255,255,255,.3);border-radius:50%;display:grid;place-items:center;transition:all .15s}
+  .vmeta .mark::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent-ink);transform:scale(0);transition:transform .15s}
+  .vcard:has(input:checked) .mark{background:var(--accent);border-color:var(--accent)}
+  .vcard:has(input:checked) .mark::after{transform:scale(1)}
+  .vtitle{font-weight:600;font-size:15px}
+  .vdesc{font-size:13px;color:var(--ink-2);line-height:1.4}
+
+  /* Subida de archivos */
+  .upload{display:grid;gap:10px}
+  .drop{position:relative;display:flex;align-items:center;gap:12px;border:1px dashed rgba(255,255,255,.22);border-radius:var(--radius-sm);padding:14px;background:rgba(0,0,0,.2);cursor:pointer;transition:border-color .15s}
+  .drop:hover{border-color:var(--accent)}
+  .drop input{position:absolute;opacity:0;width:1px;height:1px}
+  .drop svg{flex:none;width:22px;height:22px;color:var(--accent)}
+  .drop .dt{font-size:15px;font-weight:500}
+  .drop .dd{font-size:13px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62vw;display:inline-block}
+  .drop.has-file{border-style:solid;border-color:var(--accent);background:var(--accent-soft)}
+
+  /* Navegación */
+  .nav{position:fixed;left:0;right:0;bottom:0;background:rgba(13,13,13,.55);-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
+  .nav-inner{max-width:660px;margin:0 auto;display:flex;gap:10px;align-items:center}
+  .btn{appearance:none;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:700 14px/1 var(--font);letter-spacing:.08em;text-transform:uppercase;padding:16px 22px;border-radius:999px;cursor:pointer;min-height:52px;transition:filter .15s,transform .1s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:active{transform:scale(.98)}
+  .btn.ghost{background:rgba(255,255,255,.06);color:var(--ink);border-color:var(--line-2)}
+  .btn[disabled]{opacity:.55;cursor:default}
+  .btn.grow{flex:1}
+  .saved{font-size:12px;color:var(--ink-3);text-align:center;margin-top:20px}
+  .spinner{width:16px;height:16px;border:2px solid rgba(4,38,28,.3);border-top-color:var(--accent-ink);border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .fail{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;padding:16px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .fail.show{display:flex}
+  .fail-card{width:100%;max-width:520px;border-radius:var(--radius);padding:26px 22px 20px;margin-bottom:max(8px,env(safe-area-inset-bottom))}
+  .fail-card h3{margin:0 0 8px;font:700 20px/1.25 var(--font)}
+  .fail-card p{margin:0 0 18px;color:var(--ink-2);font-size:15px;line-height:1.5}
+  .fail-actions{display:flex;flex-direction:column;gap:10px}
+  .fail-actions .btn{width:100%}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:#1a1a1a}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<form id="f" class="wrap" novalidate>
+
+  <header class="top">
+    <img class="logo" src="https://ayrton-otondo.netlify.app/logo.webp" alt="Ayrton" width="64" height="22">
+    <span class="counter glass" id="counter"></span>
+  </header>
+  <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+
+  <!-- 0 · Intro -->
+  <section class="step active" data-title="Inicio">
+    <div class="intro-card glass">
+      <p class="intro-client">Dr. Luis Jurado · Odontología estética</p>
+      <h1>Cuestionario<span class="soft">de marca</span></h1>
+      <p class="lead" style="margin-bottom:20px">Este cuestionario nos ayuda a entender tu marca antes de diseñar. No hay respuestas correctas: mientras más detalle nos des, mejor.</p>
+      <ul class="facts">
+        <li>22 preguntas</li><li>7 secciones</li><li>Unos 15 minutos</li><li>Se guarda automáticamente</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 1 -->
+  <section class="step" data-title="Sobre ti y la clínica">
+    <p class="eyebrow">Sección 1 de 7</p>
+    <h2>Sobre ti y la clínica</h2>
+    <p class="lead">Empecemos por lo esencial: qué haces y qué hace distinta a tu práctica.</p>
+    <div class="q glass" data-required="text">
+      <label class="q-label" for="q1"><span class="q-num">1</span>¿Cómo describirías en una frase lo que haces y para quién?</label>
+      <div class="q-body"><textarea id="q1" name="01 · Qué hace y para quién" rows="3"></textarea></div>
+      <p class="err-msg">Cuéntanos al menos una frase para continuar.</p>
+    </div>
+    <div class="q glass">
+      <label class="q-label" for="q2"><span class="q-num">2</span>¿Qué te diferencia de otros odontólogos de Santa Cruz?</label>
+      <div class="q-body"><textarea id="q2" name="02 · Qué lo diferencia" rows="3"></textarea></div>
+    </div>
+    <div class="q glass">
+      <label class="q-label" for="q3"><span class="q-num">3</span>¿Qué es Natural y qué relación tiene con tu marca personal?</label>
+      <span class="q-help">Servicio, línea de tratamiento, cursos, otro</span>
+      <div class="q-body"><textarea id="q3" name="03 · Qué es Natural" rows="3"></textarea></div>
+    </div>
+    <fieldset class="q glass" data-group="04 · Marca principal" data-type="radio" data-required="choice">
+      <legend class="q-label"><span class="q-num">4</span>¿Cuál de las dos marcas quieres que se vea como principal?</legend>
+      <div class="q-body opts">
+        <label class="opt"><input type="radio" name="g4" value="Dr. Luis Jurado"><span class="mark"></span><span class="opt-text">Dr. Luis Jurado</span></label>
+        <label class="opt"><input type="radio" name="g4" value="Natural"><span class="mark"></span><span class="opt-text">Natural</span></label>
+        <label class="opt"><input type="radio" name="g4" value="Las dos por igual"><span class="mark"></span><span class="opt-text">Las dos por igual</span></label>
+        <label class="opt"><input type="radio" name="g4" value="__otra"><span class="mark"></span><span class="opt-text">Otra</span></label>
+        <input type="text" class="other-input" data-other-for="g4" placeholder="Escríbela aquí" aria-label="Otra respuesta">
+      </div>
+      <p class="err-msg">Elige una opción para continuar.</p>
+    </fieldset>
+  </section>
+
+  <!-- 2 -->
+  <section class="step" data-title="Tus pacientes y alumnos">
+    <p class="eyebrow">Sección 2 de 7</p>
+    <h2>Tus pacientes y alumnos</h2>
+    <p class="lead">Una buena marca le habla a alguien en particular. Ayúdanos a conocerlo.</p>
+    <div class="q glass">
+      <label class="q-label" for="q5"><span class="q-num">5</span>¿Quién es tu paciente ideal?</label>
+      <span class="q-help">Edad, ocupación, qué busca</span>
+      <div class="q-body"><textarea id="q5" name="05 · Paciente ideal" rows="3"></textarea></div>
+    </div>
+    <div class="q glass">
+      <label class="q-label" for="q6"><span class="q-num">6</span>¿Qué le preocupa antes de ir a una consulta y qué lo convence de elegirte?</label>
+      <div class="q-body"><textarea id="q6" name="06 · Preocupaciones y qué lo convence" rows="3"></textarea></div>
+    </div>
+    <div class="q glass">
+      <label class="q-label" for="q7"><span class="q-num">7</span>¿Quién se inscribe en tus cursos y qué espera aprender?</label>
+      <div class="q-body"><textarea id="q7" name="07 · Alumnos de los cursos" rows="3"></textarea></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="step" data-title="Personalidad de la marca">
+    <p class="eyebrow">Sección 3 de 7</p>
+    <h2>Personalidad de la marca</h2>
+    <p class="lead">Cómo quieres que te sientan, antes de cómo quieres que te vean.</p>
+    <fieldset class="q glass" data-group="08 · Tres palabras" data-type="checkbox" data-exact="3" data-required="exact">
+      <legend class="q-label"><span class="q-num">8</span>Elige 3 palabras que definan cómo quieres que te perciban</legend>
+      <div class="q-body">
+        <div class="opts chips">
+          <label class="opt cb"><input type="checkbox" name="g8" value="Cercano"><span class="mark"></span><span class="opt-text">Cercano</span></label>
+          <label class="opt cb"><input type="checkbox" name="g8" value="Premium"><span class="mark"></span><span class="opt-text">Premium</span></label>
+          <label class="opt cb"><input type="checkbox" name="g8" value="Natural"><span class="mark"></span><span class="opt-text">Natural</span></label>
+          <label class="opt cb"><input type="checkbox" name="g8" value="Experto"><span class="mark"></span><span class="opt-text">Experto</span></label>
+          <label class="opt cb"><input type="checkbox" name="g8" value="Moderno"><span class="mark"></span><span class="opt-text">Moderno</span></label>
+          <label class="opt cb"><input type="checkbox" name="g8" value="Cálido"><span class="mark"></span><span class="opt-text">Cálido</span></label>
+          <label class="opt cb"><input type="checkbox" name="g8" value="Elegante"><span class="mark"></span><span class="opt-text">Elegante</span></label>
+          <label class="opt cb"><input type="checkbox" name="g8" value="Confiable"><span class="mark"></span><span class="opt-text">Confiable</span></label>
+          <label class="opt cb"><input type="checkbox" name="g8" value="Innovador"><span class="mark"></span><span class="opt-text">Innovador</span></label>
+          <label class="opt cb"><input type="checkbox" name="g8" value="__otra"><span class="mark"></span><span class="opt-text">Otra</span></label>
+        </div>
+        <input type="text" class="other-input" data-other-for="g8" placeholder="Escribe tu palabra" aria-label="Otra palabra">
+        <p class="count-note" id="count8">0 de 3 elegidas</p>
+      </div>
+      <p class="err-msg">Elige exactamente 3 palabras.</p>
+    </fieldset>
+    <div class="q glass">
+      <label class="q-label" for="q9"><span class="q-num">9</span>¿Qué NO quieres transmitir?</label>
+      <div class="q-body"><textarea id="q9" name="09 · Qué no quiere transmitir" rows="3"></textarea></div>
+    </div>
+    <div class="q glass">
+      <label class="q-label" for="q10"><span class="q-num">10</span>Si tu marca fuera una persona, ¿cómo hablaría y cómo se vestiría?</label>
+      <div class="q-body"><textarea id="q10" name="10 · La marca como persona" rows="3"></textarea></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="step" data-title="Logos actuales">
+    <p class="eyebrow">Sección 4 de 7</p>
+    <h2>Logos actuales</h2>
+    <p class="lead">Partimos de lo que ya tienes, para saber qué conservar y qué dejar atrás.</p>
+    <div class="q glass">
+      <label class="q-label" for="q11"><span class="q-num">11</span>¿Qué te gusta de tus logos actuales y qué cambiarías?</label>
+      <div class="q-body"><textarea id="q11" name="11 · Logos actuales: gusta y cambiaría" rows="3"></textarea></div>
+    </div>
+    <div class="q glass">
+      <label class="q-label" for="q12"><span class="q-num">12</span>¿Hay algo que deba mantenerse?</label>
+      <span class="q-help">Un color, un símbolo, el nombre tal cual</span>
+      <div class="q-body"><textarea id="q12" name="12 · Qué mantener" rows="2"></textarea></div>
+    </div>
+    <fieldset class="q glass" data-group="13 · Nombre en el logo" data-type="radio" data-required="choice">
+      <legend class="q-label"><span class="q-num">13</span>¿Cómo te gustaría que aparezca tu nombre en el logo?</legend>
+      <div class="q-body opts">
+        <label class="opt"><input type="radio" name="g13" value="Dr. Luis Jurado"><span class="mark"></span><span class="opt-text">Dr. Luis Jurado</span></label>
+        <label class="opt"><input type="radio" name="g13" value="Luis Jurado"><span class="mark"></span><span class="opt-text">Luis Jurado</span></label>
+        <label class="opt"><input type="radio" name="g13" value="Dr. Jurado"><span class="mark"></span><span class="opt-text">Dr. Jurado</span></label>
+        <label class="opt"><input type="radio" name="g13" value="Jurado"><span class="mark"></span><span class="opt-text">Jurado</span></label>
+        <label class="opt"><input type="radio" name="g13" value="Iniciales LJ (como isotipo, con el nombre aparte)"><span class="mark"></span><span class="opt-text">Iniciales LJ<small>Como isotipo, con el nombre aparte</small></span></label>
+        <label class="opt"><input type="radio" name="g13" value="__otra"><span class="mark"></span><span class="opt-text">Otra</span></label>
+        <input type="text" class="other-input" data-other-for="g13" placeholder="¿Cómo te gustaría?" aria-label="Otra forma del nombre">
+      </div>
+      <p class="err-msg">Elige una opción para continuar.</p>
+    </fieldset>
+    <div class="q glass">
+      <span class="q-label">Sube tus logos actuales <span class="req">(opcional)</span></span>
+      <span class="q-help" >El archivo original es ideal (AI, PDF, SVG o PNG). Si no lo tienes, una foto o captura sirve. Si no se suben, mándalos por WhatsApp.</span>
+      <div class="q-body upload">
+        <label class="drop"><input type="file" name="logo_dr_luis_jurado" accept="image/*,.pdf,.svg,.ai,.eps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span><span class="dt">Logo Dr. Luis Jurado</span><br><span class="dd" data-default="Elegir archivo">Elegir archivo</span></span></label>
+        <label class="drop"><input type="file" name="logo_natural" accept="image/*,.pdf,.svg,.ai,.eps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span><span class="dt">Logo Natural</span><br><span class="dd" data-default="Elegir archivo">Elegir archivo</span></span></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="step" data-title="Gustos visuales">
+    <p class="eyebrow">Sección 5 de 7</p>
+    <h2>Gustos visuales</h2>
+    <p class="lead">Dos decisiones rápidas que nos marcan el camino. Elige por intuición.</p>
+    <fieldset class="q glass" data-group="14 · Estilo de letra" data-type="radio" data-required="choice">
+      <legend class="q-label"><span class="q-num">14</span>¿Qué estilo de letra te gusta más para tu nombre?</legend>
+      <span class="q-help">Mira las dos muestras y elige la que más te represente.</span>
+      <div class="q-body visual">
+        <label class="vcard"><input type="radio" name="g14" value="A. Caligráfica: elegante y personal, como una firma">
+          <div class="specimen"><span class="spec-script">Dr. Luis Jurado</span><span class="spec-tag">Odontología estética</span></div>
+          <div class="vmeta"><span class="mark"></span><span><span class="vtitle">A · Caligráfica</span><br><span class="vdesc">Elegante y personal, como una firma</span></span></div>
+        </label>
+        <label class="vcard"><input type="radio" name="g14" value="B. Sans serif moderna: limpia, clara y actual">
+          <div class="specimen"><span class="spec-sans">Dr. Luis Jurado</span><span class="spec-tag">Odontología estética</span></div>
+          <div class="vmeta"><span class="mark"></span><span><span class="vtitle">B · Sans serif moderna</span><br><span class="vdesc">Limpia, clara y actual</span></span></div>
+        </label>
+      </div>
+      <p class="err-msg">Elige una de las dos muestras.</p>
+    </fieldset>
+    <fieldset class="q glass" data-group="15 · Tipo de símbolo" data-type="radio" data-required="choice">
+      <legend class="q-label"><span class="q-num">15</span>¿Qué tipo de símbolo te representa mejor?</legend>
+      <div class="q-body visual">
+        <label class="vcard"><input type="radio" name="g15" value="A. Orgánico: líneas suaves, inspirado en la sonrisa o en formas naturales">
+          <div class="specimen">
+            <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M28 66c9 19 22 27 32 27s23-8 32-27"/>
+              <path d="M60 64C49 56 45 42 52 26c11 8 15 22 8 38z"/>
+              <path d="M60 64c8-9 20-12 31-7-6 11-19 14-31 7z"/>
+            </svg>
+          </div>
+          <div class="vmeta"><span class="mark"></span><span><span class="vtitle">A · Orgánico</span><br><span class="vdesc">Líneas suaves, inspirado en la sonrisa o en formas naturales</span></span></div>
+        </label>
+        <label class="vcard"><input type="radio" name="g15" value="B. Geométrico: formas simples y precisas, más técnico">
+          <div class="specimen">
+            <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="miter" aria-hidden="true">
+              <rect x="34" y="34" width="52" height="52" transform="rotate(45 60 60)"/>
+              <circle cx="60" cy="60" r="18"/>
+              <path d="M60 23v74"/>
+            </svg>
+          </div>
+          <div class="vmeta"><span class="mark"></span><span><span class="vtitle">B · Geométrico</span><br><span class="vdesc">Formas simples y precisas, más técnico</span></span></div>
+        </label>
+      </div>
+      <p class="err-msg">Elige uno de los dos símbolos.</p>
+    </fieldset>
+  </section>
+
+  <!-- 6 -->
+  <section class="step" data-title="Referencias y competencia">
+    <p class="eyebrow">Sección 6 de 7</p>
+    <h2>Referencias y competencia</h2>
+    <p class="lead">Lo que te inspira y lo que te rodea nos ayuda a ubicar tu marca.</p>
+    <div class="q glass">
+      <label class="q-label" for="q16"><span class="q-num">16</span>Nombra 2 o 3 clínicas o profesionales, locales o de afuera, cuya imagen te guste, y por qué.</label>
+      <div class="q-body"><textarea id="q16" name="16 · Referencias que le gustan" rows="3"></textarea></div>
+    </div>
+    <div class="q glass">
+      <label class="q-label" for="q17"><span class="q-num">17</span>¿Qué marcas de tu competencia directa conoces?</label>
+      <div class="q-body"><textarea id="q17" name="17 · Competencia directa" rows="3"></textarea></div>
+    </div>
+    <div class="q glass">
+      <label class="q-label" for="q18"><span class="q-num">18</span>¿Hay colores o estilos que te gusten o que prefieras evitar?</label>
+      <div class="q-body"><textarea id="q18" name="18 · Colores y estilos" rows="3"></textarea></div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="step" data-title="Uso de la marca">
+    <p class="eyebrow">Sección 7 de 7</p>
+    <h2>Uso de la marca</h2>
+    <p class="lead">Último tramo: dónde va a vivir tu marca en el día a día.</p>
+    <fieldset class="q glass" data-group="19 · Dónde se verá más" data-type="checkbox">
+      <legend class="q-label"><span class="q-num">19</span>¿Dónde se va a ver más?</legend>
+      <span class="q-help">Puedes elegir varias.</span>
+      <div class="q-body">
+        <div class="opts chips">
+          <label class="opt cb"><input type="checkbox" name="g19" value="Redes sociales"><span class="mark"></span><span class="opt-text">Redes sociales</span></label>
+          <label class="opt cb"><input type="checkbox" name="g19" value="Consultorio"><span class="mark"></span><span class="opt-text">Consultorio</span></label>
+          <label class="opt cb"><input type="checkbox" name="g19" value="Uniformes"><span class="mark"></span><span class="opt-text">Uniformes</span></label>
+          <label class="opt cb"><input type="checkbox" name="g19" value="Tarjetas"><span class="mark"></span><span class="opt-text">Tarjetas</span></label>
+          <label class="opt cb"><input type="checkbox" name="g19" value="Señalética"><span class="mark"></span><span class="opt-text">Señalética</span></label>
+          <label class="opt cb"><input type="checkbox" name="g19" value="Cursos"><span class="mark"></span><span class="opt-text">Cursos</span></label>
+          <label class="opt cb"><input type="checkbox" name="g19" value="__otra"><span class="mark"></span><span class="opt-text">Otro</span></label>
+        </div>
+        <input type="text" class="other-input" data-other-for="g19" placeholder="¿Dónde más?" aria-label="Otro lugar">
+      </div>
+    </fieldset>
+    <div class="q glass">
+      <label class="q-label" for="q20"><span class="q-num">20</span>¿Usas algún material impreso hoy que habría que actualizar?</label>
+      <div class="q-body"><textarea id="q20" name="20 · Material impreso a actualizar" rows="2"></textarea></div>
+    </div>
+    <fieldset class="q glass" data-group="21 · Fotos profesionales" data-type="radio">
+      <legend class="q-label"><span class="q-num">21</span>¿Tienes fotos profesionales tuyas y de la clínica?</legend>
+      <div class="q-body opts">
+        <label class="opt"><input type="radio" name="g21" value="Sí, de las dos"><span class="mark"></span><span class="opt-text">Sí, de las dos</span></label>
+        <label class="opt"><input type="radio" name="g21" value="Solo mías"><span class="mark"></span><span class="opt-text">Solo mías</span></label>
+        <label class="opt"><input type="radio" name="g21" value="Solo de la clínica"><span class="mark"></span><span class="opt-text">Solo de la clínica</span></label>
+        <label class="opt"><input type="radio" name="g21" value="No todavía"><span class="mark"></span><span class="opt-text">No todavía</span></label>
+      </div>
+    </fieldset>
+    <div class="q glass">
+      <label class="q-label" for="q22"><span class="q-num">22</span>¿Algo más que quieras contarme?</label>
+      <div class="q-body"><textarea id="q22" name="22 · Algo más" rows="3"></textarea></div>
+    </div>
+  </section>
+
+  <p class="saved" id="saved" aria-live="polite"></p>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <button type="button" class="btn ghost" id="back">Atrás</button>
+      <button type="button" class="btn grow" id="next-btn">Empezar</button>
+    </div>
+  </nav>
+</form>
+
+<div class="fail" id="fail" role="dialog" aria-modal="true" aria-labelledby="fail-t">
+  <div class="fail-card glass">
+    <h3 id="fail-t">No pudimos enviar tus respuestas</h3>
+    <p>No se perdió nada: siguen guardadas en este dispositivo. Puedes intentar de nuevo o mandármelas por WhatsApp.</p>
+    <div class="fail-actions">
+      <button type="button" class="btn" id="retry">Intentar de nuevo</button>
+      <a class="btn ghost" id="wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var form=document.getElementById('f');
+  var steps=[].slice.call(document.querySelectorAll('.step'));
+  var back=document.getElementById('back'), nextBtn=document.getElementById('next-btn');
+  var bar=document.getElementById('bar'), counter=document.getElementById('counter'), saved=document.getElementById('saved');
+  var KEY='cuestionario-jurado-v1', cur=0, total=steps.length-1;
+
+  function render(){
+    steps.forEach(function(s,i){s.classList.toggle('active',i===cur)});
+    back.style.display=cur===0?'none':'';
+    nextBtn.textContent=cur===0?'Empezar':(cur===total?'Enviar respuestas':'Siguiente');
+    bar.style.width=(cur/total*100)+'%';
+    counter.textContent=cur===0?'':cur+' / '+total;
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  // "Otra" text fields
+  function syncOther(name){
+    var other=form.querySelector('.other-input[data-other-for="'+name+'"]');
+    if(!other)return;
+    var on=!!form.querySelector('input[name="'+name+'"][value="__otra"]:checked');
+    other.classList.toggle('show',on);
+  }
+  function count8(){
+    var n=form.querySelectorAll('input[name="g8"]:checked').length;
+    document.getElementById('count8').textContent=n+' de 3 elegidas';
+    form.querySelectorAll('input[name="g8"]').forEach(function(i){
+      var lab=i.closest('.opt'); var block=!i.checked&&n>=3;
+      i.disabled=block; lab.style.opacity=block?.45:'';
+    });
+  }
+
+  // Validation
+  function groupValues(fs){
+    var name=fs.querySelector('input').name, out=[];
+    fs.querySelectorAll('input[name="'+name+'"]:checked').forEach(function(i){
+      if(i.value==='__otra'){
+        var t=(fs.querySelector('.other-input').value||'').trim();
+        out.push(t?('Otra: '+t):'Otra');
+      } else out.push(i.value);
+    });
+    return out;
+  }
+  function validStep(i){
+    var ok=true, first=null;
+    steps[i].querySelectorAll('[data-required]').forEach(function(q){
+      var r=q.dataset.required, good=true;
+      if(r==='text') good=q.querySelector('textarea').value.trim().length>0;
+      if(r==='choice') good=groupValues(q).length>0;
+      if(r==='exact') good=groupValues(q).length===+q.dataset.exact;
+      q.classList.toggle('error',!good);
+      if(!good&&!first) first=q;
+      ok=ok&&good;
+    });
+    if(first) first.scrollIntoView({behavior:'smooth',block:'center'});
+    return ok;
+  }
+
+  // Autosave
+  function save(){
+    var data={step:cur,f:{}};
+    form.querySelectorAll('textarea, .other-input').forEach(function(el,i){data.f['t'+i]=el.value});
+    form.querySelectorAll('input[type=radio],input[type=checkbox]').forEach(function(el,i){data.f['c'+i]=el.checked});
+    try{localStorage.setItem(KEY,JSON.stringify(data));saved.textContent='Tus respuestas se guardan en este dispositivo mientras avanzas.'}catch(e){}
+  }
+  function load(){
+    try{var data=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return}
+    if(!data)return;
+    form.querySelectorAll('textarea, .other-input').forEach(function(el,i){if(data.f['t'+i]!=null)el.value=data.f['t'+i]});
+    form.querySelectorAll('input[type=radio],input[type=checkbox]').forEach(function(el,i){el.checked=!!data.f['c'+i]});
+    ['g4','g8','g13','g19'].forEach(syncOther); count8();
+    if(data.step>0){cur=Math.min(data.step,total)}
+  }
+
+  form.addEventListener('change',function(e){
+    var t=e.target;
+    if(t.name) syncOther(t.name);
+    if(t.name==='g8') count8();
+    var q=t.closest('.q'); if(q) q.classList.remove('error');
+    if(t.type==='file'){
+      var dd=t.closest('.drop').querySelector('.dd');
+      dd.textContent=t.files[0]?t.files[0].name:dd.dataset.default;
+      t.closest('.drop').classList.toggle('has-file',!!t.files[0]);
+    }
+    save();
+  });
+  form.addEventListener('input',function(e){var q=e.target.closest('.q');if(q&&e.target.tagName==='TEXTAREA')q.classList.remove('error');save()});
+
+  back.addEventListener('click',function(){if(cur>0){cur--;render();save()}});
+  nextBtn.addEventListener('click',function(){
+    if(cur>0&&!validStep(cur))return;
+    if(cur<total){cur++;render();save();return}
+    submit();
+  });
+
+  var ENDPOINT='https://script.google.com/macros/s/NO-EXISTE/exec';
+  var WHATSAPP='59174654547';
+  var FILE_LABELS={logo_dr_luis_jurado:'Logo Dr. Luis Jurado',logo_natural:'Logo Natural'};
+  var MAX_FILE=10*1024*1024;
+  var fail=document.getElementById('fail'), retry=document.getElementById('retry'), wa=document.getElementById('wa');
+
+  function collect(){
+    var pares=[], files=[], skipped=[];
+    form.querySelectorAll('.step .q').forEach(function(q){
+      if(q.matches('fieldset[data-group]')){pares.push([q.dataset.group,groupValues(q).join(', ')||'—']);return}
+      var ta=q.querySelector('textarea');
+      if(ta){pares.push([ta.name,ta.value.trim()||'—']);return}
+      q.querySelectorAll('input[type=file]').forEach(function(f){
+        var label=FILE_LABELS[f.name]||f.name, file=f.files[0];
+        if(!file) return;
+        if(file.size>MAX_FILE){skipped.push(label);return}
+        files.push({campo:label,file:file});
+      });
+    });
+    return {pares:pares,files:files,skipped:skipped};
+  }
+  function toBase64(file){
+    return new Promise(function(res,rej){
+      var r=new FileReader();
+      r.onload=function(){res(String(r.result).split(',')[1]||'')};
+      r.onerror=function(){rej(r.error)};
+      r.readAsDataURL(file);
+    });
+  }
+  function waText(c){
+    var lines=['Hola Ayrton, te envío mis respuestas del cuestionario de marca:',''];
+    c.pares.forEach(function(p){lines.push('*'+p[0]+'*');lines.push(p[1]);lines.push('')});
+    if(c.files.length||c.skipped.length) lines.push('Los logos te los mando por aquí en un mensaje aparte.');
+    return lines.join('\n');
+  }
+  function setBusy(on){
+    nextBtn.disabled=on; back.disabled=on;
+    nextBtn.innerHTML=on?'<span class="spinner"></span> Enviando…':'Enviar respuestas';
+  }
+  function showFail(c){
+    wa.href='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(waText(c));
+    wa.style.display=/^\d{8,15}$/.test(WHATSAPP)?'':'none';
+    fail.classList.add('show'); retry.focus();
+  }
+  form.addEventListener('submit',function(e){e.preventDefault()});
+  retry.addEventListener('click',function(){fail.classList.remove('show');submit()});
+  fail.addEventListener('click',function(e){if(e.target===fail)fail.classList.remove('show')});
+
+  function submit(){
+    // Check every step before sending
+    for(var i=1;i<=total;i++){if(!validStep(i)){cur=i;render();setTimeout(function(){validStep(cur)},350);return}}
+    var c=collect();
+    setBusy(true);
+    Promise.all(c.files.map(function(f){
+      return toBase64(f.file).then(function(b64){return {campo:f.campo,nombre:f.file.name,tipo:f.file.type,base64:b64}});
+    })).then(function(archivos){
+      var pares=c.pares.slice();
+      c.skipped.forEach(function(l){pares.push([l,'Archivo muy pesado, lo manda por WhatsApp'])});
+      if(!/^https:\/\/script\.google\.com\//.test(ENDPOINT)) throw new Error('sin destino');
+      var ctrl=window.AbortController?new AbortController():null;
+      var timer=setTimeout(function(){if(ctrl)ctrl.abort()},60000);
+      return fetch(ENDPOINT,{method:'POST',body:JSON.stringify({respuestas:pares,archivos:archivos}),signal:ctrl?ctrl.signal:undefined})
+        .then(function(r){clearTimeout(timer);return r.json()})
+        .then(function(j){if(!j||!j.ok)throw new Error((j&&j.error)||'error')});
+    }).then(function(){
+      try{localStorage.removeItem(KEY)}catch(e){}
+      location.href=new URL('gracias.html',location.href).href;
+    }).catch(function(){
+      setBusy(false); showFail(c);
+    });
+  }
+
+  load(); render();
+})();
+</script>
+</body>
+</html>
