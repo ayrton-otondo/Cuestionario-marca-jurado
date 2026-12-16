@@ -34,7 +34,7 @@
     box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 20px 40px -24px rgba(0,0,0,.6)}
   .wrap{max-width:660px;margin:0 auto;padding:20px 20px 130px}
   header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 22px}
-  .brandmark{font:500 12px/1 var(--font);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-2)}
+  .logo{display:block;height:22px;width:auto}
   .counter{font:600 13px/1 var(--font);color:var(--ink);font-variant-numeric:tabular-nums;padding:8px 12px;border-radius:999px}
   .counter:empty{display:none}
   .progress{height:4px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;margin-bottom:32px}
@@ -52,8 +52,7 @@
   .lead{color:var(--ink-2);margin:0 0 28px;font-size:16px}
 
   .intro-card{border-radius:var(--radius);padding:30px 24px 26px;margin-bottom:20px}
-  .intro-name{font:400 48px/1 "Great Vibes",cursive;margin:0 0 8px;color:#fff}
-  .intro-sub{font:300 11px/1 Montserrat,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:var(--ink-2);margin:0 0 30px}
+  .intro-client{font:600 12px/1.4 var(--font);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 18px}
   .facts{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
   .facts li{font-size:13px;color:var(--ink-2);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:7px 13px}
 
@@ -152,7 +151,7 @@
   <div class="hp" aria-hidden="true"><input type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
 
   <header class="top">
-    <span class="brandmark">Identidad visual</span>
+    <img class="logo" src="https://ayrton-otondo.netlify.app/logo.webp" alt="Ayrton" width="64" height="22">
     <span class="counter glass" id="counter"></span>
   </header>
   <div class="progress" aria-hidden="true"><span id="bar"></span></div>
@@ -160,8 +159,7 @@
   <!-- 0 · Intro -->
   <section class="step active" data-title="Inicio">
     <div class="intro-card glass">
-      <p class="intro-name">Dr. Luis Jurado</p>
-      <p class="intro-sub">Odontología estética</p>
+      <p class="intro-client">Dr. Luis Jurado · Odontología estética</p>
       <h1>Cuestionario<span class="soft">de marca</span></h1>
       <p class="lead" style="margin-bottom:20px">Este cuestionario nos ayuda a entender tu marca antes de diseñar. No hay respuestas correctas: mientras más detalle nos des, mejor.</p>
       <ul class="facts">
